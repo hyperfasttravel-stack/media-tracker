@@ -1,0 +1,23 @@
+name: Backend & Parser Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Run pytest
+        working-directory: backend
+        env:
+          SUPABASE_URL: "https://supabase.co"
+          SUPABASE_SECRET_KEY: "dummy_key_for_unit_tests"
+        run: pytest test_app.py -v
