@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0e14">
+    <title>MediaTracker | Хаб Аниме, Сериалов и Фильмов</title>
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --card: #131823;
+            --card-2: #19202e;
+            --border: #252f42;
+            --accent: #7c4dff;
+            --cyan: #00e5ff;
+            --pink: #ff4081;
+            --green: #00e676;
+            --gold: #ffd740;
+            --text: #f1f5f9;
+            --muted: #8b9bb4;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0; padding: 0 0 60px 0;
+            background: var(--bg);
+            background-image: radial-gradient(circle at top right, rgba(124,77,255,0.16), transparent 45%),
+                              radial-gradient(circle at top left, rgba(0,229,255,0.10), transparent 40%);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            min-height: 100vh;
+        }
+        .topbar {
+            background: rgba(15, 20, 30, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .brand { font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+        .brand span { background: linear-gradient(90deg, var(--cyan), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .top-actions { display: flex; gap: 8px; }
+        .icon-btn {
+            background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+            padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .icon-btn.primary { background: linear-gradient(135deg, var(--accent), #536dfe); border: none; color: #fff; }
+
+        .wrap { max-width: 1040px; margin: 18px auto; padding: 0 16px; }
+
+        /* Карточка профиля и шкала XP */
+        .hero-profile {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 18px; margin-bottom: 16px;
+            display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        @media (max-width: 760px) { .hero-profile { grid-template-columns: 1fr; } }
+
+        .lvl-badge {
+            display: inline-block; background: rgba(124,77,255,0.2); border: 1px solid var(--accent);
+            color: #b388ff; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 800;
+        }
+        .xp-track {
+            height: 11px; background: #0a0d12; border-radius: 99px; overflow: hidden;
+            border: 1px solid var(--border); margin: 10px 0 6px 0;
+        }
+        .xp-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--accent), var(--pink));
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 12px rgba(0,229,255,0.5);
+        }
+        .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .m-stat {
+            background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+            padding: 10px; text-align: center;
+        }
+        .m-stat b { display: block; font-size: 20px; margin-bottom: 2px; }
+        .m-stat span { font-size: 11.5px; color: var(--muted); }
+
+        /* Вкладки */
+        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+        .tab {
+            background: var(--card); border: 1px solid var(--border); color: var(--muted);
+            padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+        .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        /* Карточки тайтлов */
+        .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+        .media-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 12px; display: flex; gap: 12px; transition: transform 0.15s;
+        }
+        .media-card:hover { transform: translateY(-2px); border-color: #3a4863; }
+        .poster {
+            width: 68px; height: 96px; border-radius: 8px; object-fit: cover;
+            background: #1e2636; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px;
+        }
+        .cat-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 800; text-transform: uppercase; }
+        .cat-anime { background: rgba(255,64,129,0.16); color: #ff80ab; }
+        .cat-series { background: rgba(0,229,255,0.16); color: #84ffff; }
+        .cat-movie { background: rgba(255,215,64,0.16); color: #ffe57f; }
+
+        /* Витрина ачивок */
+        .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+        .ach-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 12px; display: flex; gap: 10px; align-items: center; opacity: 0.45; filter: grayscale(0.8);
+        }
+        .ach-card.unlocked {
+            opacity: 1; filter: none; border-color: var(--gold);
+            background: linear-gradient(135deg, rgba(255,215,64,0.10), var(--card));
+            box-shadow: 0 0 18px rgba(255,215,64,0.12);
+        }
+        .ach-icon { font-size: 28px; width: 44px; height: 44px; border-radius: 10px; background: var(--card-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Модальные окна */
+        .modal-bg {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+            z-index: 1000; justify-content: center; align-items: center; padding: 16px;
+        }
+        .modal-box {
+            background: var(--card); border: 1px solid var(--accent); border-radius: 16px;
+            padding: 18px; width: 100%; max-width: 440px;
+        }
+        .modal-box input, .modal-box select, .modal-box textarea {
+            width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 9px;
+            border: 1px solid var(--border); background: #0b0e14; color: #fff; font-size: 13.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <div class="brand">⚡ <span>MediaTracker</span></div>
+        <div class="top-actions">
+            <button class="icon-btn" onclick="openTokenModal()">👤 Аккаунт</button>
+            <button class="icon-btn primary" onclick="openAddModal()">+ Записать просмотр</button>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="hero-profile">
+            <div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="lvl-badge" id="ui-level">Уровень 1</span>
+                    <b id="ui-username" style="font-size:18px;">Vadim</b>
+                </div>
+                <div class="xp-track"><div class="xp-fill" id="ui-xp-bar"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+                    <span id="ui-xp-text">0 / 150 XP</span>
+                    <span id="ui-ach-summary">Ачивок: 0 / 18</span>
+                </div>
+            </div>
+            <div class="mini-stats">
+                <div class="m-stat"><b id="st-anime" style="color:#ff80ab;">0</b><span>🎌 Аниме</span></div>
+                <div class="m-stat"><b id="st-series" style="color:#84ffff;">0</b><span>📺 Сериалы</span></div>
+                <div class="m-stat"><b id="st-movie" style="color:#ffe57f;">0</b><span>🎬 Фильмы</span></div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('all', this)">🔥 Все просмотры</button>
+            <button class="tab" onclick="switchTab('anime', this)">🎌 Аниме</button>
+            <button class="tab" onclick="switchTab('series', this)">📺 Сериалы</button>
+            <button class="tab" onclick="switchTab('movie', this)">🎬 Фильмы</button>
+            <button class="tab" onclick="switchTab('achievements', this)">🏆 Ачивки (<span id="tab-ach-cnt">0</span>)</button>
+        </div>
+
+        <div id="view-media" class="media-grid" style="min-height: 120px;"></div>
+        <div id="view-achievements" class="ach-grid" style="display:none; min-height: 120px;"></div>
+    </div>
+
+    <!-- Модалка: Вход / Регистрация -->
+    <div class="modal-bg" id="token-modal" onclick="if(event.target===this) closeModal('token-modal')">
+        <div class="modal-box">
+            <h3 style="margin-top:0; color:var(--cyan);">👤 Вход или регистрация</h3>
+            <p style="font-size:12.5px; color:var(--muted);">Введите Email и пароль — аккаунт создастся автоматически.</p>
+            <input type="email" id="inp-auth-email" placeholder="Ваш Email (например: fast_travel@bk.ru)">
+            <input type="password" id="inp-auth-pass" placeholder="Пароль (минимум 4 символа)">
+            <input type="text" id="inp-auth-nick" placeholder="Никнейм (для нового аккаунта)">
+            <div id="token-copy-box" style="display:none; background:#0b0e14; border:1px solid var(--border); padding:8px 10px; border-radius:8px; margin-bottom:10px; font-size:12px;">
+                <div style="color:var(--muted); margin-bottom:4px;">Токен для расширения браузера:</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <code id="ui-token-val" style="color:var(--cyan); overflow:hidden; text-overflow:ellipsis;"></code>
+                    <button type="button" class="icon-btn" style="padding:3px 8px; font-size:11px;" onclick="copyExtToken(this)">📋</button>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="icon-btn primary" style="flex:1;" onclick="submitAuth()">🚀 Войти / Создать</button>
+                <button class="icon-btn" onclick="closeModal('token-modal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Записать просмотр -->
+    <div class="modal-bg" id="add-modal" onclick="if(event.target===this) closeModal('add-modal')">
+        <div class="modal-box">
+            <h3 style="margin-top:0; color:#b388ff;">⚡ Записать просмотр</h3>
+            <input type="text" id="inp-raw-title" placeholder="Название (например: Наруто 1 сезон 5 серия)">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <select id="inp-cat-hint">
+                    <option value="">Авто-определение</option>
+                    <option value="anime">🎌 Аниме</option>
+                    <option value="series">📺 Сериал</option>
+                    <option value="movie">🎬 Фильм</option>
+                </select>
+                <input type="number" id="inp-dur" value="24" placeholder="Длительность (мин)">
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="icon-btn primary" style="flex:1;" id="btn-submit-watch" onclick="submitWatch()">✅ Засчитать и получить XP</button>
+                <button class="icon-btn" onclick="closeModal('add-modal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Отзыв и оценка -->
+    <div class="modal-bg" id="rev-modal" onclick="if(event.target===this) closeModal('rev-modal')">
+        <div class="modal-box">
+            <h3 style="margin-top:0; color:var(--gold);" id="rev-modal-title">⭐ Оценка и заметка</h3>
+            <input type="hidden" id="rev-media-id">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <select id="rev-status">
+                    <option value="watching">👀 Смотрю</option>
+                    <option value="completed">✅ Просмотрено</option>
+                    <option value="planned">📌 В планах</option>
+                    <option value="dropped">🛑 Брошено</option>
+                </select>
+                <input type="number" id="rev-rating" min="1" max="10" placeholder="Оценка (1–10)">
+            </div>
+            <textarea id="rev-note" rows="3" placeholder="Ваши впечатления..."></textarea>
+            <div style="display:flex; gap:8px;">
+                <button class="icon-btn primary" style="flex:1;" onclick="submitReview()">💾 Сохранить отзыв</button>
+                <button class="icon-btn" onclick="closeModal('rev-modal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let API_TOKEN = localStorage.getItem('mt_api_token') || '';
+        let state = { profile: null, history: [], reviews: [], achievements: [], unlocked: [] };
+        let currentTab = 'all';
+
+        // Мягкий синтезатор звуков без внешних аудиофайлов (Web Audio API)
+        function playChime(type = 'xp') {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = ctx.currentTime;
+                const notes = type === 'ach' ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.08 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.36);
+                });
+            } catch (e) {}
+        }
+	function openAddModal() { document.getElementById('add-modal').style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function openTokenModal() {
+            if (API_TOKEN) {
+                document.getElementById('token-copy-box').style.display = 'block';
+                document.getElementById('ui-token-val').innerText = API_TOKEN;
+            }
+            document.getElementById('token-modal').style.display = 'flex';
+        }
+
+        function copyExtToken(btn) {
+            navigator.clipboard.writeText(API_TOKEN);
+            btn.innerText = '✅';
+            setTimeout(() => btn.innerText = '📋', 1500);
+        }
+
+        async function submitAuth() {
+            const email = document.getElementById('inp-auth-email').value.trim();
+            const password = document.getElementById('inp-auth-pass').value.trim();
+            const username = document.getElementById('inp-auth-nick').value.trim();
+            if (!email || !password) { alert('Введите Email и пароль'); return; }
+
+            try {
+                const resp = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, username: username || null })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    const errMsg = Array.isArray(data.detail)
+                        ? data.detail.map(x => x.msg).join(', ')
+                        : (data.detail || 'Ошибка авторизации');
+                    throw new Error(errMsg);
+                }
+                API_TOKEN = data.profile.api_token;
+                localStorage.setItem('mt_api_token', API_TOKEN);
+                closeModal('token-modal');
+                loadDashboard();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        function switchTab(tab, btn) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderAll();
+            document.getElementById('view-media').style.display = tab === 'achievements' ? 'none' : 'grid';
+            document.getElementById('view-achievements').style.display = tab === 'achievements' ? 'grid' : 'none';
+        }
+
+        async function loadDashboard() {
+            if (!API_TOKEN) { openTokenModal(); return; }
+            try {
+                const resp = await fetch('/api/dashboard', { headers: { 'X-Api-Token': API_TOKEN } });
+                if (!resp.ok) throw new Error('Неверный 👤 Аккаунт или ошибка сервера');
+                state = await resp.json();
+                renderAll();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        function renderAll() {
+            if (!state.profile) return;
+            const p = state.profile;
+            const xpInLevel = p.xp % 150;
+            document.getElementById('ui-username').innerText = p.username;
+            document.getElementById('ui-level').innerText = `Уровень ${p.level}`;
+            document.getElementById('ui-xp-bar').style.width = `${Math.round((xpInLevel / 150) * 100)}%`;
+            document.getElementById('ui-xp-text').innerText = `${xpInLevel} / 150 XP (Всего: ${p.xp} XP)`;
+
+            const unlSet = new Set(state.unlocked.map(u => u.achievement_code));
+            document.getElementById('ui-ach-summary').innerText = `Ачивок: ${unlSet.size} / ${state.achievements.length}`;
+            document.getElementById('tab-ach-cnt').innerText = `${unlSet.size}/${state.achievements.length}`;
+
+            let cAnime = 0, cSeries = 0, cMovie = 0;
+            state.history.forEach(h => {
+                const cat = h.media_items?.category;
+                if (cat === 'anime') cAnime++;
+                if (cat === 'series') cSeries++;
+                if (cat === 'movie') cMovie++;
+            });
+            document.getElementById('st-anime').innerText = cAnime;
+            document.getElementById('st-series').innerText = cSeries;
+            document.getElementById('st-movie').innerText = cMovie;
+
+            // Рендер карточек
+            const revMap = Object.fromEntries(state.reviews.map(r => [r.media_id, r]));
+            const filtered = state.history.filter(h => currentTab === 'all' || h.media_items?.category === currentTab);
+            const catNames = { anime: 'Аниме', series: 'Сериал', movie: 'Фильм' };
+
+            document.getElementById('view-media').innerHTML = filtered.length ? filtered.map(h => {
+                const m = h.media_items || {};
+                const rev = revMap[m.id] || {};
+                const epLabel = m.category === 'movie' ? 'Фильм просмотрен' : `Сезон ${h.season} • Серия ${h.episode}`;
+                return `
+                    <div class="media-card">
+                        ${m.poster_url ? `<img class="poster" src="${m.poster_url}">` : `<div class="poster">🎬</div>`}
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:4px;">
+                                <span class="cat-pill cat-${m.category}">${catNames[m.category] || m.category}</span>
+                                ${rev.rating ? `<span style="color:var(--gold); font-weight:800; font-size:12px;">★ ${rev.rating}/10</span>` : ''}
+                            </div>
+                            <div style="font-weight:800; font-size:14.5px; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.title_ru}</div>
+                            <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">${epLabel}</div>
+                            <button class="icon-btn" style="padding:4px 9px; font-size:11.5px;" onclick="openReviewModal(${m.id}, '${(m.title_ru || '').replace(/'/g, "\\'")}', '${rev.status || 'watching'}', '${rev.rating || ''}', '${(rev.note || '').replace(/'/g, "\\'")}')">✍️ Оценка / Заметка</button>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<div style="color:var(--muted); grid-column:1/-1; text-align:center; padding:30px;">Пока пусто. Нажмите «+ Записать просмотр» или посмотрите серию через расширение!</div>';
+
+            // Рендер ачивок
+            document.getElementById('view-achievements').innerHTML = state.achievements.map(a => {
+                const isUnl = unlSet.has(a.code);
+                return `
+                    <div class="ach-card ${isUnl ? 'unlocked' : ''}">
+                        <div class="ach-icon">${a.icon}</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:11px; color:var(--gold); font-weight:700;">${a.group_name} • +${a.bonus_xp} XP</div>
+                            <div style="font-weight:800; font-size:14px; margin:2px 0;">${a.title}</div>
+                            <div style="font-size:12px; color:var(--muted);">${a.description}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function submitWatch() {
+            const raw = document.getElementById('inp-raw-title').value.trim();
+            const hint = document.getElementById('inp-cat-hint').value || null;
+            const dur = parseInt(document.getElementById('inp-dur').value || '24', 10);
+            if (!raw) return;
+
+            const btn = document.getElementById('btn-submit-watch');
+            btn.disabled = true;
+            try {
+                const oldUnl = state.unlocked.length;
+                const resp = await fetch('/api/watch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Api-Token': API_TOKEN },
+                    body: JSON.stringify({ raw_title: raw, category_hint: hint, duration_min: dur })
+                });
+                if (!resp.ok) throw new Error('Ошибка записи');
+                closeModal('add-modal');
+                document.getElementById('inp-raw-title').value = '';
+                await loadDashboard();
+                playChime(state.unlocked.length > oldUnl ? 'ach' : 'xp');
+            } catch (e) {
+                alert(e.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function openReviewModal(mediaId, title, status, rating, note) {
+            document.getElementById('rev-media-id').value = mediaId;
+            document.getElementById('rev-modal-title').innerText = `⭐ ${title}`;
+            document.getElementById('rev-status').value = status || 'watching';
+            document.getElementById('rev-rating').value = rating || '';
+            document.getElementById('rev-note').value = note || '';
+            document.getElementById('rev-modal').style.display = 'flex';
+        }
+
+        async function submitReview() {
+            const mediaId = parseInt(document.getElementById('rev-media-id').value, 10);
+            const status = document.getElementById('rev-status').value;
+            const rVal = document.getElementById('rev-rating').value;
+            const rating = rVal ? parseInt(rVal, 10) : null;
+            const note = document.getElementById('rev-note').value.trim();
+
+            const oldUnl = state.unlocked.length;
+            await fetch('/api/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Api-Token': API_TOKEN },
+                body: JSON.stringify({ media_id: mediaId, status, rating, note })
+            });
+            closeModal('rev-modal');
+            await loadDashboard();
+            if (state.unlocked.length > oldUnl) playChime('ach');
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
