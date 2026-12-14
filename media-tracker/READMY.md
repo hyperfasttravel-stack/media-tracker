@@ -13,7 +13,6 @@
 
 <p align="center">
   <img src="screenshots/1.png" width="420" />
-  <img src="screenshots/2.png" width="420" />
 </p>
 
 ## 🛠 Технологический стек
