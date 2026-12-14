@@ -14,9 +14,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: pip install -r backend/requirements.txt
+        run: pip install -r media-tracker/backend/requirements.txt
       - name: Run pytest
-        working-directory: backend
+        working-directory: media-tracker/backend
         env:
           SUPABASE_URL: "https://supabase.co"
           SUPABASE_SECRET_KEY: "dummy_key_for_unit_tests"
