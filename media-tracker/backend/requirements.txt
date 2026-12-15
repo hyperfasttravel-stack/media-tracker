@@ -3,4 +3,4 @@ uvicorn
 httpx
 python-dotenv
 pydantic
-pytest
+pytest==8.3.4
