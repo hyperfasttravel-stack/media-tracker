@@ -20,10 +20,10 @@
     if (sentKeys.has(key)) return;
     sentKeys.add(key);
 
-chrome.storage.local.get(['mt_token', 'mt_api_base'], async (res) => {
-  if (!res.mt_token) return;
-  const apiBase = (res.mt_api_base || 'http://localhost:8000').replace(/\/+$/, '');
-  try {
+  chrome.storage.local.get(['mt_token', 'mt_api_base'], async (res) => {
+    if (!res.mt_token) return;
+    const apiBase = (res.mt_api_base || 'http://localhost:8000').replace(/\/+$/, '');
+    try {
     const resp = await fetch(`${apiBase}/api/watch`, {
       if (!res.mt_token) return;
       try {
