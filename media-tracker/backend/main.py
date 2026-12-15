@@ -245,5 +245,6 @@ async def get_dashboard(x_api_token: str | None = Header(default=None)):
         "unlocked": r_uach.json() if r_uach.status_code == 200 else [],
     }
 
-app.mount("/", StaticFiles(directory="../web", html=True), name="web")
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+app.mount("/", StaticFiles(directory=str(WEB_DIR), html=True), name="web")
 
