@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from parser import parse_media_title
 from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 load_dotenv()
 
